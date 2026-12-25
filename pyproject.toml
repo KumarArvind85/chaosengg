@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-chaos"
+version = "0.1.0"
+description = "Chaos engineering and fault injection framework for AI agents"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["PyYAML>=6.0", "httpx>=0.25", "openai>=1.0", "pytest>=7"]
+
+[project.optional-dependencies]
+test = ["pytest>=7"]
+langchain = ["langchain-core>=0.3"]
+
+[project.scripts]
+agent-chaos-mcp = "agent_chaos.mcp_proxy:main"
+
+[project.entry-points.pytest11]
+agent_chaos = "agent_chaos.pytest_plugin"
+
+[tool.setuptools.packages.find]
+where = ["src"]

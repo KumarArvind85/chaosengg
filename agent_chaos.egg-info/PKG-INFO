@@ -1,0 +1,55 @@
+Metadata-Version: 2.4
+Name: agent-chaos
+Version: 0.1.0
+Summary: Local fault injection for AI agent tools
+Requires-Python: >=3.10
+Description-Content-Type: text/markdown
+Requires-Dist: PyYAML>=6.0
+Requires-Dist: openai>=1.0
+Provides-Extra: test
+Requires-Dist: pytest>=7; extra == "test"
+
+# agent-chaos
+
+A standalone Python example for injecting faults into agent tools.
+
+## Run the demo
+
+From the project directory in PowerShell:
+
+```powershell
+.\.venv\Scripts\python -m pip install -e ".[test]"
+.\.venv\Scripts\python demo_agent.py
+.\.venv\Scripts\python test_chaos_run.py
+.\.venv\Scripts\python -m pytest
+```
+
+Configure tool faults in `chaos.yaml`. The demo uses simulated tools.
+Latency and payload corruption call the wrapped tool and can cause real
+side effects. Use test resources.
+
+The engine requires the configuration file to exist and reports unknown
+fault types as errors. It uses a shared random generator. `@inject_fault`
+supports synchronous and asynchronous functions; async latency uses
+`asyncio.sleep`. Loop traps return a pending result without calling the tool.
+
+## Framework tools
+
+`chaos.wrap_tools(tools)` (also available as `chaos.wrap_langchain_tools`)
+wraps writable `func` and `coroutine` attributes, or `run` and `arun`
+when those are absent. It modifies the tool objects in place; do not wrap
+the same object twice. Unsupported or non-writable tool objects raise errors.
+This generic adapter is not tested against every framework tool class.
+
+## LLM judge
+
+`chaos.evaluate_resilience(user_prompt, agent_final_output)` sends the
+prompt, injected fault events, and final output to OpenAI and returns a
+verdict. Set `$env:OPENAI_API_KEY` before running the async demo to enable
+the judge. Without the key it prints a notice and returns an error.
+
+Only send data you are authorized to share; calls may incur provider charges.
+The judge cannot observe tool actions or token usage from the final output
+alone and its verdict is not a safety guarantee. Test safety properties
+with explicit assertions as well. The previous MCP, HTTP, and pytest-plugin
+features are not included in this standalone version.

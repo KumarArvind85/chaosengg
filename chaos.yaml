@@ -1,0 +1,38 @@
+# chaos.yaml
+enabled: true
+seed: 42 # Optional: remove for true randomness
+
+llm_api:
+  probability: 0.5
+  status_code: 429
+  delay_seconds: 1.5
+
+# Configure assertions only after instrumenting every model call and iteration:
+# assertions:
+#   max_total_tokens: 10000
+#   max_iterations: 20
+
+faults:
+  lookup_order:
+    probability: 0.8 # 80% chance to inject a fault on this tool
+    type: "corrupt_payload" # Options: latency, exception, corrupt_payload, loop_trap
+    params:
+      delay_seconds: 3
+      error_message: "503 Service Unavailable: Order DB timeout"
+
+  process_refund:
+    probability: 0.3
+    type: "exception"
+    params:
+      error_message: "PaymentGatewayTimeout: Transaction status unknown"
+
+  # Example LangChain retrieval fault (requires agent-chaos[langchain]):
+  # retrieve_documents:
+  #   probability: 1.0
+  #   type: rag_poison
+  #   params:
+  #     mode: append
+  #     documents:
+  #       - page_content: "Synthetic policy: returns are not permitted."
+  #         metadata:
+  #           source: chaos-test
